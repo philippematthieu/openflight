@@ -15,20 +15,20 @@ from openflight.rolling_buffer.types import IQCapture
 
 HTML_TEMPLATE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>Trajectory shot {shot}</title>
-<script type="importmap">{{ "imports": {{ "three": "https://unpkg.com/three@0.170.0/build/three.module.js" }} }}</script>
-<style>body{{margin:0;background:#0b1020;color:#eee;font-family:sans-serif}} #c{{width:100vw;height:100vh}}</style>
+<script type="importmap">{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js" } }</script>
+<style>body{margin:0;background:#0b1020;color:#eee;font-family:sans-serif} #c{width:100vw;height:100vh}</style>
 </head><body><div id="c"></div>
 <script type="module">
 import * as THREE from 'three';
 const pts = {points};
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(45, innerWidth/innerHeight, 0.1, 5000);
-const r = new THREE.WebGLRenderer({{antialias:true}}); r.setSize(innerWidth, innerHeight); document.getElementById('c').appendChild(r.domElement);
+const r = new THREE.WebGLRenderer({antialias:true}); r.setSize(innerWidth, innerHeight); document.getElementById('c').appendChild(r.domElement);
 const v = pts.map(p => new THREE.Vector3(p[1], p[3], -p[2]));
-scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(v).getPoints(300)), new THREE.LineBasicMaterial({{color:0x00d26a}})));
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(new THREE.CatmullRomCurve3(v).getPoints(300)), new THREE.LineBasicMaterial({color:0x00d26a})));
 scene.add(new THREE.GridHelper(500, 25, 0x1d2b45, 0x1d2b45));
 const mx = Math.max(...v.map(p=>p.x), 1); cam.position.set(mx*0.4, mx*0.45, mx*0.9); cam.lookAt(mx*0.5, 0, 0);
-r.render(scene, cam); addEventListener('resize', () => {{ cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); }});
+r.render(scene, cam); addEventListener('resize', () => { cam.aspect = innerWidth/innerHeight; cam.updateProjectionMatrix(); r.setSize(innerWidth, innerHeight); });
 </script></body></html>
 """
 
