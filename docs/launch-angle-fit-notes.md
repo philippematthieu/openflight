@@ -189,3 +189,23 @@ On a 136 ms window, no robust method exists — the only credible measurement of
 To validate the estimator like on my WAV captures (~350–450 ms post-impact, ±0.75°): need ≥ 350 ms at 30 kHz ≈ 10 500 samples. With 1024-sample segments (`S>`): **S#16 + S> = 16 384 samples ≈ 546 ms** — enough to see the $v_r(t)$ curvature. Hard limits: `S#` ≤ 32, segment ≤ 1024 → max buffer ~32 768 samples (~1.09 s); USB dump at 57600 baud scales with size (~7 s for 41 KB, ~2× more here).
 
 translated and reformulated by Mistral Vibe Code
+
+## 3D trajectory HTML render (static export, 2026-11-29)
+
+Goal: reproduce in a standalone HTML file the rendering of my `CaptureGolfBallRadar` project (`Cpp/include/Plot3D.h`), applied to OpenFlight data.
+
+**Script**: `scripts/analysis/export_trajectory_html.py` (branch `feat/trajectory-3d-ui` of this fork; local rewrite, not committed at this stage):
+
+- `export_trajectory_html.py::spectrogram_png_base64()` — matplotlib spectrogram (Agg backend) embedded as base64, shown as a bottom strip (speed in mph vs time in ms);
+- `export_trajectory_html.py::main()` — generates the HTML page with:
+  - **left panel**: 15 radar metrics (vBall radar, club speed radar, smash factor, total spin, spin confidence/quality, spin SNR, spin peak frequency, launch angle $\widehat{\psi}$, impact t0, trigger offset, samples/fs, carry, max height, final lateral z, flight time);
+  - **center**: three.js scene with OrbitControls (zoom / rotate / pan) — procedural terrain with trees and bushes, ball trajectory, dashed ground projection, red apex sphere, orange club-face tube, ball animated along the curve;
+  - **right panel "For the golfer"**: carry, max height (apex), lateral deviation, vBall, spin.
+
+**Generated files**: `~/Downloads/traj_shot1.html` and `traj_shot10.html` (data from `session_2026050*_range.jsonl`, 4096 samples @ 30 kHz).
+
+**Screenshot**: `screencapture -l <Safari window id>` (single window, no background apps), then crop the tab bar/toolbar (~9.5% from the top, via PIL) → `traj_shot1_app.png` (kept in `docs/images/`).
+
+Caption: render of shot 1 (OPS243 range session, vBall 121.0 mph, TrackMan launch 15.4° vs estimated $\widehat{\psi}$ 2.0° — the 136 ms window is too short, see the honest conclusion above):
+
+![traj_shot1_app](images/traj_shot1_app.png)
