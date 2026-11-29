@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { useSharedFitFontSize } from '../../hooks/useFitFontSize';
 import { MetricCard } from '../ui/MetricCard';
 import { PanelHeader } from './PanelHeader';
+import { Trajectory3D } from './Trajectory3D';
 import { buildLiveMetrics, pinSelectedMetric } from './liveMetrics';
 
 interface LivePanelProps {
@@ -100,6 +101,9 @@ export function LivePanel({
             />
           ))}
         </div>
+        {displayedShot?.trajectory_points && displayedShot.trajectory_points.length > 1 ? (
+          <Trajectory3D points={displayedShot.trajectory_points} />
+        ) : null}
       </div>
     </div>
   );

@@ -2097,6 +2097,25 @@ class TestSwingSpeedMode:
         assert server_module.radar_config["max_speed"] == 0
 
 
+class TestTrajectoryPointsPayload:
+    """The shot WebSocket payload carries the 3D trajectory for the UI."""
+
+    def test_payload_serializes_points(self):
+        from openflight.ballistics import Trajectory, TrajectoryPoint
+
+        traj = Trajectory(
+            points=[TrajectoryPoint(0.0, 0.0, 0.0, 0.0, 150.0, 2500.0),
+                    TrajectoryPoint(1.0, 100.123, 1.0, 30.0, 120.0, 2400.0)],
+            carry_yards=250.0, apex_yards=30.0, lateral_yards=1.0,
+            flight_time_s=5.0, landing_speed_mph=60.0, landing_angle_deg=40.0,
+        )
+        payload = server_module._trajectory_points_payload(traj)
+        assert payload == [[0.0, 0.0, 0.0, 0.0], [1.0, 100.12, 1.0, 30.0]]
+
+    def test_payload_none_is_empty(self):
+        assert server_module._trajectory_points_payload(None) == []
+
+
 class TestProfileStamping:
     """Shot and swing-speed payloads carry profile id plus a name snapshot."""
 

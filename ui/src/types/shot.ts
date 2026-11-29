@@ -66,6 +66,8 @@ export interface Shot {
   training_implement?: string;
   training_implement_label?: string;
   camera_replay?: CameraReplay | null;
+  // 3D trajectory from the physics simulator: [[t, x, y, z], ...] in yards
+  trajectory_points?: [number, number, number, number][];
 }
 
 export interface SessionStats {

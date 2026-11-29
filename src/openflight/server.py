@@ -3655,6 +3655,13 @@ def _enrich_shot_from_optional_hardware(shot: Shot) -> _ShotEnrichmentResult:
     )
 
 
+def _trajectory_points_payload(trajectory) -> list:
+    """Serialize a ballistics.Trajectory to [[t, x, y, z], ...] for the UI."""
+    if trajectory is None:
+        return []
+    return [[round(p.t, 3), round(p.x, 2), round(p.y, 2), round(p.z, 2)] for p in trajectory.points]
+
+
 def _finalize_shot_detected(
     shot: Shot,
     *,
@@ -3702,10 +3709,12 @@ def _finalize_shot_detected(
     # back to the table estimator otherwise (either ballistics disabled or
     # angle missing → resolve_launch returns None). This is the only place
     # that writes carry_spin_adjusted for a live shot.
+    trajectory_points: list = []
     if shot.mode != "mock":
         conditions = resolve_launch(shot) if ballistics_enabled else None
         if conditions is not None:
             trajectory = simulate(conditions)
+            trajectory_points = _trajectory_points_payload(trajectory)
             shot.carry_spin_adjusted = trajectory.carry_yards
             logger.info(
                 "[SERVER] Ballistic carry: %.0f yds (spin: %.0f rpm, source: %s)",
@@ -3778,6 +3787,8 @@ def _finalize_shot_detected(
     shot_data = None
     try:
         shot_data = shot_to_dict(shot)
+        if trajectory_points:
+            shot_data["trajectory_points"] = trajectory_points
         stats = monitor.get_session_stats() if monitor else {}
         socketio.emit(emit_event, {"shot": shot_data, "stats": stats})
 
